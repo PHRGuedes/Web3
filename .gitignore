@@ -13,3 +13,14 @@ build/
 .vscode/
 .agents/
 .ag-kit-backups/
+
+# Flutter & Dart (builds locais)
+.dart_tool/
+frontend/.dart_tool/
+build/
+frontend/build/
+
+# Documentos e Roteiros de Apresentação (Ignorados)
+GUIA_APRESENTACAO_*
+*.pdf
+roteiro*
