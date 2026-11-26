@@ -17,6 +17,8 @@ build/
 # Flutter & Dart (builds locais)
 .dart_tool/
 frontend/.dart_tool/
+.flutter-plugins*
+frontend/.flutter-plugins*
 build/
 frontend/build/
 

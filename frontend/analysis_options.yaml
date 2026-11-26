@@ -2,3 +2,6 @@ analyzer:
   errors:
     deprecated_member_use: ignore
     avoid_relative_lib_imports: ignore
+  exclude:
+    - build/**
+    - web/**
