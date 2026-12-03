@@ -28,3 +28,14 @@ services:
         value: HS256
       - key: ACCESS_TOKEN_EXPIRE_MINUTES
         value: "60"
+
+  - type: web
+    name: reqflow-web-phrguedes
+    runtime: static
+    branch: main
+    buildCommand: echo "Using prebuilt Flutter Web"
+    staticPublishPath: ./frontend/web_public
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html

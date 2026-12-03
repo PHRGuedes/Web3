@@ -55,10 +55,10 @@ O arquivo [api_constants.dart](lib/constants/api_constants.dart) detecta automat
 Para apontar para uma URL customizada em tempo de execução ou compilar para produção (Vercel / Netlify / Firebase):
 ```bash
 # Execução no navegador apontando para a API no ar
-flutter run -d chrome --dart-define=API_URL=https://reqflow-api.onrender.com
+flutter run -d chrome --dart-define=API_URL=https://reqflow-api-phrguedes.onrender.com
 
-# Build estático de produção para deploy em nuvem (Vercel/Netlify)
-flutter build web --dart-define=API_URL=https://reqflow-api.onrender.com
+# Build estático de produção para deploy em nuvem (Render Static Site / Vercel)
+flutter build web --release --dart-define=API_URL=https://reqflow-api-phrguedes.onrender.com
 ```
 
 ---

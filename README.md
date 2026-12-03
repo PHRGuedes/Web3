@@ -19,10 +19,10 @@ Sistema completo para Engenharia de Requisitos desenvolvido com **FastAPI**, **S
 
 | Componente | Ambiente de Nuvem (No Ar) | Ambiente Local | Descrição |
 | :--- | :--- | :--- | :--- |
-| **Frontend (ReqFlow Web)** | `https://reqflow-web.vercel.app` | `http://localhost:3000` | Interface em Flutter Web com persistência de sessão e rotas protegidas |
-| **API Backend (FastAPI)** | `https://reqflow-api.onrender.com` | `http://localhost:8000` | API RESTful rodando em contêiner Docker a partir do `Dockerfile` |
-| **Swagger UI (Docs)** | `https://reqflow-api.onrender.com/docs` | `http://localhost:8000/docs` | Documentação interativa OpenAPI dos endpoints |
-| **Banco de Dados (PostgreSQL)** | `postgresql://...@ep-reqflow.neon.tech/requisitos_db` | `localhost:5433/requisitos_db` | Banco relacional PostgreSQL com migrações Alembic |
+| **Frontend (ReqFlow Web)** | `https://reqflow-web-phrguedes.onrender.com` | `http://localhost:8080` | Interface em Flutter Web com persistência de sessão e rotas protegidas |
+| **API Backend (FastAPI)** | `https://reqflow-api-phrguedes.onrender.com` | `http://localhost:8000` | API RESTful rodando em contêiner Docker a partir do `Dockerfile` no Render |
+| **Swagger UI (Docs)** | `https://reqflow-api-phrguedes.onrender.com/docs` | `http://localhost:8000/docs` | Documentação interativa OpenAPI dos endpoints |
+| **Banco de Dados (PostgreSQL)** | Render Managed PostgreSQL (`reqflow-postgres-db`) | `localhost:5433/requisitos_db` | Banco relacional PostgreSQL com migrações Alembic |
 
 ---
 
