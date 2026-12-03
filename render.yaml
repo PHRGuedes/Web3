@@ -33,7 +33,7 @@ services:
     name: reqflow-web-phrguedes
     runtime: static
     branch: main
-    buildCommand: echo "Using prebuilt Flutter Web"
+    buildCommand: echo "Deploy Flutter Web with Requisitos CRUD"
     staticPublishPath: ./frontend/web_public
     routes:
       - type: rewrite
