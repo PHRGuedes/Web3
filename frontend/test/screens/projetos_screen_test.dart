@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -40,10 +41,12 @@ void main() {
 
   group('ProjetosScreen 4 Estados & FutureBuilder Tests', () {
     testWidgets('Estado 1: Exibe indicador de carregando enquanto aguarda resposta', (WidgetTester tester) async {
+      final completer = Completer<List<Projeto>>();
       when(() => mockProjetoService.listarProjetos())
-          .thenAnswer((_) => Future.delayed(const Duration(seconds: 2), () => []));
+          .thenAnswer((_) => completer.future);
 
       await tester.pumpWidget(createWidgetUnderTest());
+      await tester.pump();
 
       expect(find.byType(CircularProgressIndicator), findsOneWidget);
       expect(find.text('Carregando projetos de requisitos...'), findsOneWidget);

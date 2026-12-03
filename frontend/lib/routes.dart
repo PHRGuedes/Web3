@@ -13,6 +13,7 @@ class AppRoutes {
   static const String projetos = '/projetos';
   static const String projetoDetalhes = '/projetos/detalhes';
   static const String projetoForm = '/projetos/form';
+  static const String requisitoForm = '/requisitos/form';
 
   /// Lista de rotas restritas que exigem sessão ativa
   static const List<String> rotasProtegidas = [
@@ -21,6 +22,7 @@ class AppRoutes {
     projetos,
     projetoDetalhes,
     projetoForm,
+    requisitoForm,
   ];
 
   /// Helper para encapsular telas que exigem autenticação

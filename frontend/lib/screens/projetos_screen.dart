@@ -45,11 +45,14 @@ class _ProjetosScreenState extends State<ProjetosScreen> {
 
   void _carregarProjetos([String? termo]) {
     final busca = termo ?? _searchController.text.trim();
+    final projetoService = context.read<ProjetoService>();
     setState(() {
       _termoBusca = busca;
-      _futureProjetos = context.read<ProjetoService>().listarProjetos(
-            searchNome: busca.isEmpty ? null : busca,
-          );
+      _futureProjetos = Future.sync(
+        () => projetoService.listarProjetos(
+          searchNome: busca.isEmpty ? null : busca,
+        ),
+      );
     });
   }
 

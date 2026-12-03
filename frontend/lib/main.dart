@@ -4,6 +4,7 @@ import 'constants/api_constants.dart';
 import 'repositories/auth_repository.dart';
 import 'repositories/local_storage_repository.dart';
 import 'repositories/projeto_repository.dart';
+import 'repositories/requisito_repository.dart';
 import 'routes.dart';
 import 'screens/cadastro_screen.dart';
 import 'screens/home_screen.dart';
@@ -12,7 +13,9 @@ import 'screens/perfil_screen.dart';
 import 'screens/projetos_screen.dart';
 import 'screens/projeto_detalhes_screen.dart';
 import 'screens/projeto_form_screen.dart';
+import 'screens/requisito_form_screen.dart';
 import 'services/projeto_service.dart';
+import 'services/requisito_service.dart';
 import 'services/sessao_service.dart';
 
 /// Ponto de entrada da aplicação Flutter (ReqFlow).
@@ -35,6 +38,9 @@ void main() async {
   final projetoRepository = ProjetoRepository(
     baseUrl: ApiConstants.baseUrl,
   );
+  final requisitoRepository = RequisitoRepository(
+    baseUrl: ApiConstants.baseUrl,
+  );
 
   // 2. Instancia o SessaoService e inicializa sessão silenciosa
   final sessaoService = SessaoService(
@@ -43,9 +49,13 @@ void main() async {
   );
   await sessaoService.inicializarSessaoSilenciosa();
 
-  // 3. Instancia o ProjetoService vinculado ao SessaoService
+  // 3. Instancia os serviços vinculados ao SessaoService
   final projetoService = ProjetoService(
     projetoRepository: projetoRepository,
+    sessaoService: sessaoService,
+  );
+  final requisitoService = RequisitoService(
+    requisitoRepository: requisitoRepository,
     sessaoService: sessaoService,
   );
 
@@ -58,6 +68,7 @@ void main() async {
       providers: [
         ChangeNotifierProvider<SessaoService>.value(value: sessaoService),
         Provider<ProjetoService>.value(value: projetoService),
+        Provider<RequisitoService>.value(value: requisitoService),
       ],
       child: ReqFlowApp(initialRoute: initialRoute),
     ),
@@ -114,6 +125,7 @@ class ReqFlowApp extends StatelessWidget {
         AppRoutes.projetos: (context) => const RotaProtegida(child: ProjetosScreen()),
         AppRoutes.projetoDetalhes: (context) => const RotaProtegida(child: ProjetoDetalhesScreen()),
         AppRoutes.projetoForm: (context) => const RotaProtegida(child: ProjetoFormScreen()),
+        AppRoutes.requisitoForm: (context) => const RotaProtegida(child: RequisitoFormScreen()),
       },
     );
   }

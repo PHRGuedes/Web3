@@ -110,8 +110,10 @@ void main() {
       await tester.enterText(find.byKey(const Key('campo_nome_projeto')), 'Novo Portal de Requisitos');
       await tester.enterText(find.byKey(const Key('campo_descricao_projeto')), 'Gestão completa');
 
+      await tester.ensureVisible(find.byKey(const Key('btn_salvar_projeto')));
       await tester.tap(find.byKey(const Key('btn_salvar_projeto')));
-      await tester.pumpAndSettle();
+      await tester.pump();
+      await tester.pump();
 
       verify(() => mockProjetoService.criarProjeto(
             nome: 'Novo Portal de Requisitos',
@@ -150,8 +152,10 @@ void main() {
       await tester.enterText(find.byKey(const Key('campo_nome_projeto')), 'Nome Atualizado');
       await tester.enterText(find.byKey(const Key('campo_descricao_projeto')), 'Nova Descrição');
 
+      await tester.ensureVisible(find.byKey(const Key('btn_salvar_projeto')));
       await tester.tap(find.byKey(const Key('btn_salvar_projeto')));
-      await tester.pumpAndSettle();
+      await tester.pump();
+      await tester.pump();
 
       verify(() => mockProjetoService.atualizarProjeto(
             projetoId: 42,

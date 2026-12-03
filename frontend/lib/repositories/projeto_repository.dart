@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import '../models/projeto.dart';
 import 'auth_repository.dart'; // Reutiliza ApiException
+import 'http_helper.dart';
 
 /// Interface abstrata do repositório de projetos para permitir testes unitários mockados.
 abstract class IProjetoRepository {
@@ -35,12 +36,6 @@ class ProjetoRepository implements IProjetoRepository {
     http.Client? client,
   }) : client = client ?? http.Client();
 
-  Map<String, String> _buildHeaders(String token) => {
-        'Content-Type': 'application/json; charset=UTF-8',
-        'Accept': 'application/json',
-        'Authorization': 'Bearer $token',
-      };
-
   @override
   Future<List<Projeto>> listarProjetos({required String token, String? searchNome}) async {
     final queryParams = <String, String>{};
@@ -56,10 +51,10 @@ class ProjetoRepository implements IProjetoRepository {
     try {
       final response = await client.get(
         uri,
-        headers: _buildHeaders(token),
+        headers: buildAuthHeaders(token),
       );
 
-      final data = _processResponse(response);
+      final data = processApiResponse(response);
       if (data is List) {
         return data
             .map((item) => Projeto.fromJson(item as Map<String, dynamic>))
@@ -83,10 +78,10 @@ class ProjetoRepository implements IProjetoRepository {
     try {
       final response = await client.get(
         uri,
-        headers: _buildHeaders(token),
+        headers: buildAuthHeaders(token),
       );
 
-      final data = _processResponse(response);
+      final data = processApiResponse(response);
       if (data is Map<String, dynamic>) {
         return Projeto.fromJson(data);
       }
@@ -108,14 +103,14 @@ class ProjetoRepository implements IProjetoRepository {
     try {
       final response = await client.post(
         uri,
-        headers: _buildHeaders(token),
+        headers: buildAuthHeaders(token),
         body: jsonEncode({
           'nome': nome,
           'descricao': descricao,
         }),
       );
 
-      final data = _processResponse(response);
+      final data = processApiResponse(response);
       if (data is Map<String, dynamic>) {
         return Projeto.fromJson(data);
       }
@@ -138,14 +133,14 @@ class ProjetoRepository implements IProjetoRepository {
     try {
       final response = await client.patch(
         uri,
-        headers: _buildHeaders(token),
+        headers: buildAuthHeaders(token),
         body: jsonEncode({
           'nome': nome,
           'descricao': descricao,
         }),
       );
 
-      final data = _processResponse(response);
+      final data = processApiResponse(response);
       if (data is Map<String, dynamic>) {
         return Projeto.fromJson(data);
       }
@@ -166,63 +161,14 @@ class ProjetoRepository implements IProjetoRepository {
     try {
       final response = await client.delete(
         uri,
-        headers: _buildHeaders(token),
+        headers: buildAuthHeaders(token),
       );
 
-      _processResponse(response);
+      processApiResponse(response);
     } on ApiException {
       rethrow;
     } catch (e) {
       throw ApiException('Falha ao excluir projeto: ${e.toString()}');
     }
-  }
-
-  /// Trata a resposta HTTP da API FastAPI
-  dynamic _processResponse(http.Response response) {
-    dynamic body;
-    if (response.body.isNotEmpty) {
-      try {
-        body = jsonDecode(utf8.decode(response.bodyBytes));
-      } catch (_) {
-        body = {'mensagem': response.body};
-      }
-    }
-
-    if (response.statusCode >= 200 && response.statusCode < 300) {
-      return body;
-    }
-
-    String errorMessage = 'Erro ao processar requisição (${response.statusCode})';
-
-    if (body is Map<String, dynamic>) {
-      if (body.containsKey('detalhes') &&
-          body['detalhes'] is List &&
-          (body['detalhes'] as List).isNotEmpty) {
-        final firstDet = (body['detalhes'] as List).first;
-        if (firstDet is Map && firstDet.containsKey('mensagem')) {
-          errorMessage = firstDet['mensagem'].toString();
-        } else if (body.containsKey('mensagem')) {
-          errorMessage = body['mensagem'].toString();
-        }
-      } else if (body.containsKey('mensagem')) {
-        errorMessage = body['mensagem'].toString();
-      } else if (body.containsKey('detail')) {
-        final detail = body['detail'];
-        if (detail is String) {
-          errorMessage = detail;
-        } else if (detail is List && detail.isNotEmpty) {
-          final first = detail.first;
-          if (first is Map && first.containsKey('msg')) {
-            errorMessage = first['msg'].toString();
-          } else {
-            errorMessage = detail.toString();
-          }
-        }
-      } else if (body.containsKey('erro')) {
-        errorMessage = body['erro'].toString();
-      }
-    }
-
-    throw ApiException(errorMessage, response.statusCode);
   }
 }
