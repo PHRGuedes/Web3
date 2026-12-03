@@ -14,9 +14,13 @@ build/
 .agents/
 .ag-kit-backups/
 
-# Flutter & Dart (builds locais)
+# Flutter & Dart (builds locais e cache de IDE)
 .dart_tool/
 frontend/.dart_tool/
+.widget_preview/
+frontend/.widget_preview/
+devtools_options.yaml
+frontend/devtools_options.yaml
 .flutter-plugins*
 frontend/.flutter-plugins*
 build/
