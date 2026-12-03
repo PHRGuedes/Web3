@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../models/requisito.dart';
 import '../models/usuario.dart';
 import '../repositories/auth_repository.dart';
 import '../routes.dart';
+import '../services/projeto_service.dart';
+import '../services/requisito_service.dart';
 import '../services/sessao_service.dart';
 import '../widgets/app_drawer.dart';
 
@@ -21,14 +24,81 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   bool _isLoading = false;
+  bool _carregandoMetricas = false;
   String? _errorMessage;
+
+  int _totalProjetos = 0;
+  int _totalRequisitos = 0;
+  int _totalRascunhos = 0;
+  int _totalAprovados = 0;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _carregarUsuarioLogado();
+      _carregarMetricasReais();
     });
+  }
+
+  T? _tryRead<T>() {
+    try {
+      return Provider.of<T>(context, listen: false);
+    } on ProviderNotFoundException {
+      return null;
+    }
+  }
+
+  /// Carrega os números reais de Projetos e Requisitos do usuário logado.
+  Future<void> _carregarMetricasReais() async {
+    final projetoService = _tryRead<ProjetoService>();
+    if (projetoService == null) return;
+
+    final requisitoService = _tryRead<RequisitoService>();
+
+    setState(() {
+      _carregandoMetricas = true;
+    });
+
+    try {
+      final projetos = await projetoService.listarProjetos();
+      var totalReq = 0;
+      var totalRasc = 0;
+      var totalAprov = 0;
+
+      if (requisitoService != null && projetos.isNotEmpty) {
+        final listas = await Future.wait(
+          projetos.map((p) => requisitoService.listarRequisitos(p.id)),
+        );
+        for (final List<Requisito> lista in listas) {
+          totalReq += lista.length;
+          for (final req in lista) {
+            final st = req.status.trim().toLowerCase();
+            if (st == 'aprovado') {
+              totalAprov++;
+            } else if (st == 'rascunho') {
+              totalRasc++;
+            }
+          }
+        }
+      }
+
+      if (!mounted) return;
+      setState(() {
+        _totalProjetos = projetos.length;
+        _totalRequisitos = totalReq;
+        _totalRascunhos = totalRasc;
+        _totalAprovados = totalAprov;
+      });
+    } catch (_) {
+      // Mantém métricas atuais em 0 caso falhe em ambiente sem serviços completos
+    } finally {
+      if (mounted) {
+        setState(() {
+          _carregandoMetricas = false;
+        });
+      }
+    }
   }
 
   /// REQUISITO DO SISTEMA:
@@ -344,49 +414,69 @@ class _HomeScreenState extends State<HomeScreen> {
 
           const SizedBox(height: 24),
 
-          // Título de Métricas
-          const Text(
-            'Visão Geral do Sistema',
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.w700,
-              color: Color(0xFF0F172A),
-            ),
+          // Título de Métricas com botão de atualização
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              const Text(
+                'Visão Geral do Sistema',
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                  color: Color(0xFF0F172A),
+                ),
+              ),
+              IconButton(
+                key: const Key('btn_atualizar_metricas'),
+                tooltip: 'Atualizar métricas',
+                icon: _carregandoMetricas
+                    ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Color(0xFF1E60ED),
+                        ),
+                      )
+                    : const Icon(Icons.refresh_rounded, color: Color(0xFF1E60ED)),
+                onPressed: _carregandoMetricas ? null : _carregarMetricasReais,
+              ),
+            ],
           ),
           const SizedBox(height: 14),
 
-          // Cards de Métricas em Wrap
+          // Cards de Métricas Reais em Wrap
           Wrap(
             spacing: 16,
             runSpacing: 16,
             children: [
               _buildMetricCard(
+                titulo: 'Projetos',
+                valor: '$_totalProjetos',
+                icone: Icons.folder_copy_outlined,
+                corIcone: const Color(0xFF6366F1),
+                fundoIcone: const Color(0xFFEEF2FF),
+              ),
+              _buildMetricCard(
                 titulo: 'Total de Requisitos',
-                valor: '44',
+                valor: '$_totalRequisitos',
                 icone: Icons.description_outlined,
                 corIcone: const Color(0xFF1E60ED),
                 fundoIcone: const Color(0xFFEFF6FF),
               ),
               _buildMetricCard(
-                titulo: 'Pendentes',
-                valor: '8',
-                icone: Icons.schedule_rounded,
+                titulo: 'Rascunhos',
+                valor: '$_totalRascunhos',
+                icone: Icons.edit_note_rounded,
                 corIcone: const Color(0xFFF59E0B),
                 fundoIcone: const Color(0xFFFEF3C7),
               ),
               _buildMetricCard(
                 titulo: 'Aprovados',
-                valor: '21',
+                valor: '$_totalAprovados',
                 icone: Icons.check_circle_outline_rounded,
                 corIcone: const Color(0xFF10B981),
                 fundoIcone: const Color(0xFFD1FAE5),
-              ),
-              _buildMetricCard(
-                titulo: 'Em Desenvolvimento',
-                valor: '10',
-                icone: Icons.code_rounded,
-                corIcone: const Color(0xFF6366F1),
-                fundoIcone: const Color(0xFFEEF2FF),
               ),
             ],
           ),
